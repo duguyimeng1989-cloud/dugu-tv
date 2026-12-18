@@ -1,7 +1,7 @@
 {
   "format": "tvbox-desktop/1",
   "name": "公开可用源（苹果CMS 采集站）",
-  "note": "实测存活的公开采集接口，全部是标准苹果CMS v10 的 /api.php/provide/vod。判断标准有三条：列表接口有数据、带 wd 的搜索有结果、详情能解析出剧集地址。这类站点随时可能失效，失效后在「影视源」页点测试就能看出来，删掉即可。",
+  "note": "电脑与电视共用的苹果 CMS 点播站和 IPv4 直播清单。新增站点使用各站的 M3U8 线路。",
   "sites": [
     {
       "key": "ffzy",
@@ -37,6 +37,41 @@
       "type": "cms",
       "api": "https://subocaiji.com/api.php/provide/vod",
       "searchable": 1
+    },
+    {
+      "key": "bfzy",
+      "name": "暴风资源",
+      "type": "cms",
+      "api": "https://apibfzy.com/api.php/provide/vod/from/bfzym3u8/",
+      "searchable": 1
+    },
+    {
+      "key": "uku",
+      "name": "U酷资源",
+      "type": "cms",
+      "api": "https://api.ukuapi88.com/api.php/provide/vod/from/ukm3u8/",
+      "searchable": 1
+    },
+    {
+      "key": "hnzy",
+      "name": "红牛资源",
+      "type": "cms",
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod/from/hnm3u8/",
+      "searchable": 1
+    },
+    {
+      "key": "jyzy",
+      "name": "金鹰资源",
+      "type": "cms",
+      "api": "https://jinyingzy.com/api.php/provide/vod/from/jinyingm3u8/",
+      "searchable": 1
+    },
+    {
+      "key": "hhzy",
+      "name": "豪华资源",
+      "type": "cms",
+      "api": "https://hhzyapi.com/api.php/provide/vod/from/hhm3u8/",
+      "searchable": 1
     }
   ],
   "lives": [
@@ -49,11 +84,44 @@
   "tvboxDesktop": {
     "home": {
       "sections": [
-        { "title": "电影 · 最近更新", "site": "dyttzy" },
-        { "title": "电影 · 动作片", "site": "ffzy", "typeId": 6 },
-        { "title": "电视剧 · 国产剧", "site": "lzi", "typeId": 13 },
-        { "title": "动漫 · 日本", "site": "guangsu", "typeId": 42 },
-        { "title": "综艺 · 最近更新", "site": "subo" }
+        {
+          "title": "电影 · 最近更新",
+          "site": "dyttzy"
+        },
+        {
+          "title": "电影 · 动作片",
+          "site": "ffzy",
+          "typeId": 6
+        },
+        {
+          "title": "电视剧 · 国产剧",
+          "site": "lzi",
+          "typeId": 13
+        },
+        {
+          "title": "动漫 · 日本",
+          "site": "guangsu",
+          "typeId": 42
+        },
+        {
+          "title": "综艺 · 最近更新",
+          "site": "subo"
+        },
+        {
+          "title": "纪录片",
+          "site": "bfzy",
+          "typeId": 28
+        },
+        {
+          "title": "电影 · 喜剧片",
+          "site": "uku",
+          "typeId": 7
+        },
+        {
+          "title": "电影 · 悬疑片",
+          "site": "hhzy",
+          "typeId": 35
+        }
       ]
     }
   }

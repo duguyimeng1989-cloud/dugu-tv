@@ -5,6 +5,7 @@ import type {
   AiSummaryInput,
   AiSummaryResult,
   AppInfo,
+  AppUpdateStatus,
   AppSettings,
   CategoryBucket,
   CategoryPage,
@@ -32,6 +33,17 @@ import type {
 const api = {
   info: (): Promise<AppInfo> => ipcRenderer.invoke(IPC.appInfo),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke(IPC.openExternal, url),
+
+  updater: {
+    status: (): Promise<AppUpdateStatus> => ipcRenderer.invoke(IPC.updateStatus),
+    check: (): Promise<AppUpdateStatus> => ipcRenderer.invoke(IPC.updateCheck),
+    install: (): Promise<AppUpdateStatus> => ipcRenderer.invoke(IPC.updateInstall),
+    onStatus: (cb: (status: AppUpdateStatus) => void): (() => void) => {
+      const listener = (_event: unknown, status: AppUpdateStatus): void => cb(status)
+      ipcRenderer.on(IPC.updateChanged, listener)
+      return () => ipcRenderer.removeListener(IPC.updateChanged, listener)
+    }
+  },
 
   settings: {
     get: (): Promise<AppSettings> => ipcRenderer.invoke(IPC.settingsGet),

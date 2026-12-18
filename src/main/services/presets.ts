@@ -38,13 +38,13 @@ export interface SourcePreset {
 const PUBLIC_CMS: SourcePreset = {
   id: 'public-cms',
   name: '公开可用源（苹果CMS 采集站）',
-  desc: '实测存活的 5 个公开采集接口 + 2 个公开直播源。这类源随时可能失效，失效后在「影视源」「电视直播」页一看便知。',
-  siteCount: 5,
-  liveCount: 2,
+  desc: '10 个公开采集接口 + 1 个公开直播源。这类源可能失效，失效后可在「影视源」「电视直播」页检测。',
+  siteCount: 10,
+  liveCount: 1,
   config: {
     format: 'tvbox-desktop/1',
     name: '公开可用源（苹果CMS 采集站）',
-    note: '实测存活的公开采集接口，全部是标准苹果CMS v10 的 /api.php/provide/vod。判断标准有三条：列表接口有数据、带 wd 的搜索有结果、详情能解析出剧集地址。直播源一 txt 一 m3u，用来覆盖两种解析格式。',
+    note: '电脑与电视共用的苹果 CMS 点播站和 IPv4 直播清单。新增站点使用各站的 M3U8 线路。',
     sites: [
       {
         key: 'ffzy',
@@ -80,11 +80,43 @@ const PUBLIC_CMS: SourcePreset = {
         type: 'cms',
         api: 'https://subocaiji.com/api.php/provide/vod',
         searchable: 1
+      },
+      {
+        key: 'bfzy',
+        name: '暴风资源',
+        type: 'cms',
+        api: 'https://apibfzy.com/api.php/provide/vod/from/bfzym3u8/',
+        searchable: 1
+      },
+      {
+        key: 'uku',
+        name: 'U酷资源',
+        type: 'cms',
+        api: 'https://api.ukuapi88.com/api.php/provide/vod/from/ukm3u8/',
+        searchable: 1
+      },
+      {
+        key: 'hnzy',
+        name: '红牛资源',
+        type: 'cms',
+        api: 'https://www.hongniuzy2.com/api.php/provide/vod/from/hnm3u8/',
+        searchable: 1
+      },
+      {
+        key: 'jyzy',
+        name: '金鹰资源',
+        type: 'cms',
+        api: 'https://jinyingzy.com/api.php/provide/vod/from/jinyingm3u8/',
+        searchable: 1
+      },
+      {
+        key: 'hhzy',
+        name: '豪华资源',
+        type: 'cms',
+        api: 'https://hhzyapi.com/api.php/provide/vod/from/hhm3u8/',
+        searchable: 1
       }
     ],
-    // 只留 IPv4 那一条。实测 Gather.m3u 的 123 条线路里 108 条（88%）拉不起来，
-    // 而且它和 iptv4.txt 一个重名的频道都没有（补不上线路），留着只会让频道列表
-    // 里多出一堆点开就失败的卡。
     lives: [
       {
         name: '公开直播源·IPv4（txt）',
@@ -92,10 +124,7 @@ const PUBLIC_CMS: SourcePreset = {
         url: 'https://live.zbds.top/tv/iptv4.txt'
       }
     ],
-    // 首页内容位。写在这里的行优先于「每个源一条最近更新」的默认行为，
-    // 让首启就有几行带分类的内容，而不是五条一模一样的「最近更新」。
-    // typeId 用的是苹果CMS v10 的默认分类 id（6=动作片、13=国产剧、42=日本动漫），
-    // 这五条都在真实源上逐条验证过 20 条有内容。
+    // 首页内容位沿用电脑版和电视版共同使用的分类配置。
     tvboxDesktop: {
       home: {
         sections: [
@@ -103,7 +132,10 @@ const PUBLIC_CMS: SourcePreset = {
           { title: '电影 · 动作片', site: 'ffzy', typeId: 6 },
           { title: '电视剧 · 国产剧', site: 'lzi', typeId: 13 },
           { title: '动漫 · 日本', site: 'guangsu', typeId: 42 },
-          { title: '综艺 · 最近更新', site: 'subo' }
+          { title: '综艺 · 最近更新', site: 'subo' },
+          { title: '纪录片', site: 'bfzy', typeId: 28 },
+          { title: '电影 · 喜剧片', site: 'uku', typeId: 7 },
+          { title: '电影 · 悬疑片', site: 'hhzy', typeId: 35 }
         ]
       }
     }

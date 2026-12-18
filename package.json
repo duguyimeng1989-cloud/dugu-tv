@@ -1,6 +1,6 @@
 {
   "name": "tvbox-desktop",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "description": "TVBox Desktop - 纯白极简的 Windows 影视聚合客户端",
   "main": "./out/main/index.js",
   "license": "MIT",
@@ -20,6 +20,7 @@
   "dependencies": {
     "artplayer": "^5.4.0",
     "cheerio": "^1.2.0",
+    "electron-updater": "^6.8.11",
     "hls.js": "^1.7.3",
     "iconv-lite": "^0.7.3",
     "react": "^19.3.0",

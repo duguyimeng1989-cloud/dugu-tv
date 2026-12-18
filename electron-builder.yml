@@ -2,6 +2,11 @@ appId: com.tvbox.desktop
 productName: TVBox Desktop
 copyright: Copyright © 2025
 
+publish:
+  provider: github
+  owner: hgtuj5688
+  repo: tvbox-desktop
+
 directories:
   output: release
   buildResources: build
@@ -18,7 +23,7 @@ win:
       arch: [x64]
     - target: zip
       arch: [x64]
-  artifactName: ${productName}-${version}-${arch}.${ext}
+  artifactName: TVBox-Desktop-${version}-${arch}.${ext}
 
 nsis:
   oneClick: false

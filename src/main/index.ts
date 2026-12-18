@@ -1,8 +1,9 @@
 import { app, BrowserWindow, dialog, ipcMain, session, shell } from 'electron'
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { autoUpdater } from 'electron-updater'
+import { basename, dirname, join } from 'node:path'
+import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
 import { IPC } from '@shared/ipc'
-import type { AiFrame, AiSummaryInput, AppInfo, FavoriteItem, HistoryItem, SearchOptions, SearchResponse } from '@shared/types'
+import type { AiFrame, AiSummaryInput, AppInfo, AppUpdateStatus, FavoriteItem, HistoryItem, SearchOptions, SearchResponse } from '@shared/types'
 import { getVodDetail } from './services/detail'
 import { summarizeEpisode, summarizeEpisodeVisual } from './services/ai'
 import { browseCategory, clearCategoryCache, listCategories } from './services/category'
@@ -49,6 +50,31 @@ import { flushStore } from './services/store'
 // 开发时是项目根下的 data/；打包后是 exe 同级的 data/（免安装便携形态）。
 // 必须在 app ready 之前调用，否则 Chromium 已经把缓存写进默认的 userData 了。
 const DATA_DIR = join(app.isPackaged ? dirname(app.getPath('exe')) : app.getAppPath(), 'data')
+const UPDATE_DATA_BACKUP_DIR = join(app.getPath('appData'), 'tvbox-desktop-update-backup')
+
+function restoreUpdateData(): void {
+  if (!existsSync(UPDATE_DATA_BACKUP_DIR)) return
+  try {
+    cpSync(UPDATE_DATA_BACKUP_DIR, DATA_DIR, {
+      recursive: true,
+      force: false,
+      filter: (source) => basename(source) !== 'session'
+    })
+    rmSync(UPDATE_DATA_BACKUP_DIR, { recursive: true, force: true })
+  } catch (err) {
+    console.error('[update] 无法恢复更新前的数据：', err)
+  }
+}
+
+function backupDataForUpdate(): void {
+  if (!existsSync(DATA_DIR)) return
+  rmSync(UPDATE_DATA_BACKUP_DIR, { recursive: true, force: true })
+  cpSync(DATA_DIR, UPDATE_DATA_BACKUP_DIR, {
+    recursive: true,
+    force: true,
+    filter: (source) => basename(source) !== 'session'
+  })
+}
 
 /** 把老版本留在默认 userData 里的 store 文件搬过来，避免升级后配置丢失 */
 function migrateLegacyData(legacy: string): void {
@@ -69,6 +95,7 @@ function redirectUserData(): void {
   const legacy = app.getPath('userData')
   try {
     mkdirSync(DATA_DIR, { recursive: true })
+    restoreUpdateData()
     app.setPath('userData', DATA_DIR)
     // 缓存单独放一层，让 data/ 根目录只剩我们自己的几个 json
     app.setPath('sessionData', join(DATA_DIR, 'session'))
@@ -83,6 +110,57 @@ function redirectUserData(): void {
 redirectUserData()
 
 let mainWindow: BrowserWindow | null = null
+let updaterStatus: AppUpdateStatus = { state: 'idle', message: '尚未检查更新' }
+
+autoUpdater.autoDownload = false
+autoUpdater.autoInstallOnAppQuit = false
+
+function setUpdaterStatus(status: AppUpdateStatus): AppUpdateStatus {
+  updaterStatus = status
+  if (mainWindow && !mainWindow.isDestroyed())
+    mainWindow.webContents.send(IPC.updateChanged, updaterStatus)
+  return updaterStatus
+}
+
+autoUpdater.on('download-progress', (progress) => {
+  setUpdaterStatus({ state: 'downloading', progress: Math.round(progress.percent), message: '正在下载更新' })
+})
+
+autoUpdater.on('error', (error) => {
+  setUpdaterStatus({ state: 'error', message: error.message || '更新失败' })
+})
+
+async function checkForAppUpdate(): Promise<AppUpdateStatus> {
+  if (!app.isPackaged) return setUpdaterStatus({ state: 'unsupported', message: '开发版不检查更新' })
+  if (process.platform !== 'win32')
+    return setUpdaterStatus({ state: 'unsupported', message: '当前仅提供 Windows 安装包更新' })
+  setUpdaterStatus({ state: 'checking', message: '正在检查更新…' })
+  try {
+    const result = await autoUpdater.checkForUpdates()
+    if (!result) return setUpdaterStatus({ state: 'latest', message: '当前已是最新版本' })
+    if (result.isUpdateAvailable)
+      return setUpdaterStatus({ state: 'available', version: result.updateInfo.version, message: `发现新版本 v${result.updateInfo.version}` })
+    return setUpdaterStatus({ state: 'latest', message: '当前已是最新版本' })
+  } catch (error) {
+    return setUpdaterStatus({ state: 'error', message: error instanceof Error ? error.message : String(error) })
+  }
+}
+
+async function downloadAndInstallUpdate(): Promise<AppUpdateStatus> {
+  if (updaterStatus.state !== 'available') return updaterStatus
+  const version = updaterStatus.version
+  setUpdaterStatus({ state: 'downloading', version, progress: 0, message: '正在下载更新…' })
+  try {
+    await autoUpdater.downloadUpdate()
+    await flushStore()
+    backupDataForUpdate()
+    setUpdaterStatus({ state: 'installing', version, message: '下载完成，正在退出并安装更新…' })
+    setTimeout(() => autoUpdater.quitAndInstall(false, true), 400)
+    return updaterStatus
+  } catch (error) {
+    return setUpdaterStatus({ state: 'error', message: error instanceof Error ? error.message : String(error) })
+  }
+}
 
 async function createWindow(): Promise<void> {
   const saved = (await getSettings()).window
@@ -144,6 +222,10 @@ function registerIpc(): void {
       userData: app.getPath('userData')
     }
   })
+
+  ipcMain.handle(IPC.updateStatus, () => updaterStatus)
+  ipcMain.handle(IPC.updateCheck, () => checkForAppUpdate())
+  ipcMain.handle(IPC.updateInstall, () => downloadAndInstallUpdate())
 
   ipcMain.handle(IPC.openExternal, async (_e, url: string) => {
     if (!/^https?:\/\//i.test(url)) throw new Error('仅支持打开 http/https 链接')
@@ -305,6 +387,7 @@ void app.whenReady().then(async () => {
   // 用户打开就能搜、能看直播，不必先自己去找订阅地址。
   await ensureBundledSources()
   await createWindow()
+  void checkForAppUpdate()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) void createWindow()

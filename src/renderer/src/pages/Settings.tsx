@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import type { AppSettings, ConfigSource, ParseInfo, ParseTestResult, PlayerInfo } from '@shared/types'
+import type { AppSettings, AppUpdateStatus, ConfigSource, ParseInfo, ParseTestResult, PlayerInfo } from '@shared/types'
 import { useApp } from '@/store/useApp'
 import { Switch } from '@/components/Switch'
 import { Icon } from '@/components/icons'
@@ -23,6 +23,27 @@ export function Settings(): JSX.Element {
   const [adding, setAdding] = useState(false)
   const [addingPreset, setAddingPreset] = useState('')
   const [editing, setEditing] = useState<{ id: string; name: string; url: string } | null>(null)
+  const [updateStatus, setUpdateStatus] = useState<AppUpdateStatus>({ state: 'idle', message: '正在检查更新…' })
+
+  useEffect(() => {
+    const unsubscribe = window.api.updater.onStatus(setUpdateStatus)
+    void window.api.updater.status().then((status) => {
+      setUpdateStatus(status)
+      if (status.state === 'idle') void window.api.updater.check().then(setUpdateStatus)
+    })
+    return unsubscribe
+  }, [])
+
+  async function updateApp(): Promise<void> {
+    try {
+      const next = updateStatus.state === 'available'
+        ? await window.api.updater.install()
+        : await window.api.updater.check()
+      setUpdateStatus(next)
+    } catch (err) {
+      notify((err as Error).message, 'danger')
+    }
+  }
 
   async function add(): Promise<void> {
     const value = url.trim()
@@ -292,6 +313,28 @@ export function Settings(): JSX.Element {
             <div className="section-title">关于</div>
             <div className="section-more">
               <NavLink to="/sites">查看影视源 →</NavLink>
+            </div>
+          </div>
+          <div className="panel" style={{ marginBottom: 12 }}>
+            <div className="form-row">
+              <div className="grow">
+                <div className="list-row-title">版本更新</div>
+                <div className="list-row-sub">{updateStatus.message ?? '检查更新状态…'}</div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={['checking', 'downloading', 'installing', 'unsupported'].includes(updateStatus.state)}
+                onClick={() => void updateApp()}
+              >
+                {updateStatus.state === 'available'
+                  ? `升级到 v${updateStatus.version}`
+                  : updateStatus.state === 'downloading'
+                    ? `下载中 ${updateStatus.progress ?? 0}%`
+                    : updateStatus.state === 'installing'
+                      ? '正在安装…'
+                      : '检查更新'}
+              </button>
             </div>
           </div>
           <div className="panel">

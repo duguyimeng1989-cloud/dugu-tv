@@ -417,6 +417,13 @@ export interface AppInfo {
   userData: string
 }
 
+export interface AppUpdateStatus {
+  state: 'idle' | 'checking' | 'available' | 'latest' | 'downloading' | 'installing' | 'error' | 'unsupported'
+  version?: string
+  progress?: number
+  message?: string
+}
+
 export interface TestResult {
   ok: boolean
   ms: number
