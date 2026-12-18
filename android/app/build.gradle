@@ -1,0 +1,72 @@
+plugins {
+    id 'com.android.application' version '8.12.0'
+}
+def updateManifestUrl = providers.gradleProperty('tvboxUpdateManifestUrl')
+        .orElse('https://github.com/duguyimeng1989-cloud/dugu-tv/releases/latest/download/tvbox-update.json').get()
+def updateApkUrl = providers.gradleProperty('tvboxUpdateApkUrl')
+        .orElse('https://github.com/duguyimeng1989-cloud/dugu-tv/releases/latest/download/DuguTV-S75.apk').get()
+android {
+    namespace 'cn.tvbox.living'
+    compileSdk 36
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'cn.tvbox.living'
+        minSdk 23
+        targetSdk 35
+        versionCode 3
+        versionName '1.1.1'
+        buildConfigField 'String', 'UPDATE_MANIFEST_URL', '"' + updateManifestUrl + '"'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        release {
+            // Signed when keystore.properties exists (see README); otherwise left unsigned
+            // for signing separately with apksigner.
+            minifyEnabled false
+            def ks = rootProject.file('keystore.properties')
+            if (ks.exists()) {
+                def p = new Properties()
+                ks.withInputStream { p.load(it) }
+                signingConfig signingConfigs.create('release') {
+                    storeFile rootProject.file(p['storeFile'])
+                    storePassword p['storePassword']
+                    keyAlias p['keyAlias']
+                    keyPassword p['keyPassword']
+                }
+            }
+        }
+    }
+}
+dependencies {
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'androidx.media3:media3-exoplayer:1.8.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.8.1'
+}
+
+tasks.register('stageRelease') {
+    dependsOn 'assembleRelease'
+    doLast {
+        def apk = file("${buildDir}/outputs/apk/release/app-release.apk")
+        def outDir = rootProject.file('dist')
+        outDir.mkdirs()
+        def versionedApk = new File(outDir, "DuguTV-S75-v${android.defaultConfig.versionName}.apk")
+        def stableApk = new File(outDir, 'DuguTV-S75.apk')
+        versionedApk.bytes = apk.bytes
+        stableApk.bytes = apk.bytes
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(apk.bytes)
+        def sha256 = digest.collect { String.format('%02x', it & 0xff) }.join()
+        def manifest = [
+                versionCode: android.defaultConfig.versionCode,
+                versionName: android.defaultConfig.versionName,
+                apkUrl: updateApkUrl,
+                sha256: sha256,
+                releaseNotes: '版本更新与稳定性改进'
+        ]
+        new File(outDir, 'tvbox-update.json').text = groovy.json.JsonOutput.prettyPrint(
+                groovy.json.JsonOutput.toJson(manifest)) + '\n'
+    }
+}

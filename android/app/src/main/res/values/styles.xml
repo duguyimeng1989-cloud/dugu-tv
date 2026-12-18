@@ -1,0 +1,10 @@
+<resources>
+    <style name="TvTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">#0A101D</item>
+        <item name="android:colorAccent">#63E9BE</item>
+        <item name="android:colorPrimary">#0A101D</item>
+        <item name="android:navigationBarColor">#0A101D</item>
+    </style>
+</resources>

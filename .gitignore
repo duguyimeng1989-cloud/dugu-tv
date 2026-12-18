@@ -2,6 +2,7 @@ node_modules/
 out/
 dist/
 release/
+release-dugu/
 *.log
 .DS_Store
 .vite/

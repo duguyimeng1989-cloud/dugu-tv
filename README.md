@@ -1,9 +1,9 @@
-# TVBox Desktop
+# Dugu TV
 
-[![Release](https://img.shields.io/github/v/release/hgtuj5688/tvbox-desktop?label=%E4%B8%8B%E8%BD%BD&color=2563EB)](https://github.com/hgtuj5688/tvbox-desktop/releases/latest)
-[![License](https://img.shields.io/github/license/hgtuj5688/tvbox-desktop?color=16A34A)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/duguyimeng1989-cloud/dugu-tv?label=%E4%B8%8B%E8%BD%BD&color=2563EB)](https://github.com/duguyimeng1989-cloud/dugu-tv/releases/latest)
+[![License](https://img.shields.io/github/license/duguyimeng1989-cloud/dugu-tv?color=16A34A)](LICENSE)
 
-纯白极简的 Windows 影视聚合客户端。吃安卓 TVBox 的配置订阅格式，用桌面端更好用的交互方式呈现。
+面向 Windows 和小米 S 75 Mini LED 的影视聚合播放器，电脑和电视共用片源订阅。
 
 ![首页](shots/home.png)
 
@@ -23,17 +23,16 @@
 
 ## 下载安装
 
-去 **[Releases](https://github.com/hgtuj5688/tvbox-desktop/releases/latest)** 下载，两个文件选一个：
+去 **[Releases](https://github.com/duguyimeng1989-cloud/dugu-tv/releases/latest)** 下载对应版本：
 
 | 文件 | 用途 |
 |---|---|
-| [`TVBox.Desktop-0.1.0-x64.exe`](https://github.com/hgtuj5688/tvbox-desktop/releases/download/v0.1.0/TVBox.Desktop-0.1.0-x64.exe) | **安装版（推荐）**。双击一路下一步，会建开始菜单与桌面快捷方式，可在「应用和功能」里卸载 |
-| [`TVBox.Desktop-0.1.0-x64.zip`](https://github.com/hgtuj5688/tvbox-desktop/releases/download/v0.1.0/TVBox.Desktop-0.1.0-x64.zip) | **免安装版**。解压到任意目录，直接跑里面的 `TVBox Desktop.exe` |
+| [`Dugu-TV-0.2.1-x64.exe`](https://github.com/duguyimeng1989-cloud/dugu-tv/releases/download/v0.2.1/Dugu-TV-0.2.1-x64.exe) | **Windows 安装版**。可在「应用和功能」里卸载，后续支持应用内升级 |
+| [`Dugu-TV-0.2.1-x64.zip`](https://github.com/duguyimeng1989-cloud/dugu-tv/releases/download/v0.2.1/Dugu-TV-0.2.1-x64.zip) | **Windows 免安装版**。解压后运行 `Dugu TV.exe`，升级时需手动替换 |
+| [`DuguTV-S75-v1.1.1.apk`](https://github.com/duguyimeng1989-cloud/dugu-tv/releases/download/v0.2.1/DuguTV-S75-v1.1.1.apk) | **小米 S 75 Mini LED 电视版**。复制到 U 盘后在电视上安装 |
 
-> 仓库里的文件名带空格（`TVBox Desktop-0.1.0-x64.exe`），GitHub 上传时会把空格换成点，下载下来的是上面表格里那个名字，内容一样。
 
-
-安装位置默认为 `%LOCALAPPDATA%\Programs\TVBox Desktop`；安装向导里可以改，但**别装到 `C:\Program Files` 这类需要管理员权限的目录**——那样 `data\` 写不进去，配置会退回系统用户目录。
+安装位置默认为 `%LOCALAPPDATA%\Programs\Dugu TV`；安装向导里可以改，但**别装到 `C:\Program Files` 这类需要管理员权限的目录**——那样 `data\` 写不进去，配置会退回系统用户目录。
 
 ### 装完就能用，不用自己找订阅
 
@@ -53,9 +52,9 @@
 
 ### 版本更新
 
-安装版启动时会检查 `hgtuj5688/tvbox-desktop` 的 GitHub Releases；也可在「设置 → 关于」点「检查更新」。发现新版本后点「升级到…」，应用会下载更新包并退出安装。升级前会把程序旁的 `data\`（跳过浏览器缓存）暂存到 `%APPDATA%\tvbox-desktop-update-backup`，新版本启动时恢复缺失文件。后续发布新版本时，Release tag 和 `package.json` 版本号都要递增，并附上 electron-builder 生成的安装包、zip、`latest.yml` 和 blockmap。为让电视端也能从同一个更新通道升级，每次 Release 还要附上 `TVBoxTV-S75.apk` 和 `tvbox-update.json`。
+安装版启动时会检查 `duguyimeng1989-cloud/dugu-tv` 的 GitHub Releases；也可在「设置 → 关于」点「检查更新」。发现新版本后点「升级到…」，应用会下载更新包并退出安装。升级前会备份程序旁的 `data\`（跳过浏览器缓存），新版本启动时恢复缺失文件。后续发布时，Release tag 与 `package.json` 版本号需递增，并附上安装包、zip、`latest.yml`、blockmap，以及电视端的 `DuguTV-S75.apk` 和 `tvbox-update.json`。
 
-当前电脑上安装的 0.1.0 尚未包含更新代码，因此需先手动安装本次构建的 0.2.1；之后的版本才可在应用内点击升级。首次升级的数据备份已放在 `%APPDATA%\tvbox-desktop-update-backup`，0.2.1 首次启动时会恢复。自动更新只适用于安装版，免安装 zip 仍需手动替换。此工作区只准备本地代码和构建产物，没有发布 GitHub Release。
+v0.2.1 首次加入自动更新；从更早版本升级时需先手动安装一次。此后，Windows 安装版和电视 APK 都可在应用内检查并下载更新。免安装 zip 仍需手动替换。
 
 ---
 
